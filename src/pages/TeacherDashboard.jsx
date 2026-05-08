@@ -3,21 +3,21 @@ import { useNavigate } from "react-router-dom";
 import { useState, useMemo, useEffect } from "react";
 import {
   LogOut,
+  ShieldCheck,
+  Layout,
   BookOpen,
-  Home,
   Calendar,
   Users,
-  ClipboardList,
-  User,
   ChevronRight,
-  Sparkles,
-  AlertCircle,
-  FileText,
   Plus,
-  Edit2,
-  Trash2,
-  GraduationCap,
+  Search,
+  CheckCircle2,
   Clock,
+  User,
+  Settings,
+  Bell,
+  GraduationCap,
+  ArrowLeft,
 } from "lucide-react";
 import { mockClasses, mockGrades, mockEvents, mockStudents } from "../utils/mockData";
 
@@ -33,7 +33,6 @@ function useMediaQuery(width) {
   return isDesktop;
 }
 
-// Helper: get initials
 const getInitials = (name) =>
   name
     .split(" ")
@@ -41,367 +40,88 @@ const getInitials = (name) =>
     .join("")
     .toUpperCase();
 
-// Helper: format date for display
 const formatDate = (dateStr) => {
   const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-// Helper: get day name
-const getDayName = (dateStr) => {
-  const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("en-US", { weekday: "long" });
-};
+// ========== COMPONENTS ==========
 
-// Helper: is a date in the next week?
-const isInNextWeek = (dateStr) => {
-  const now = new Date();
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - now.getDay() + 1);
-  const endOfNextWeek = new Date(startOfWeek);
-  endOfNextWeek.setDate(startOfWeek.getDate() + 14);
-  const startOfNextWeek = new Date(startOfWeek);
-  startOfNextWeek.setDate(startOfWeek.getDate() + 7);
-  const eventDate = new Date(dateStr + "T00:00:00");
-  return eventDate >= startOfNextWeek && eventDate <= endOfNextWeek;
-};
-
-// Event type config
-const EVENT_TYPE_CONFIG = {
-  lecture: {
-    icon: BookOpen,
-    label: "Lecture",
-    bgClass: "from-blue-500/30 to-blue-600/20 text-blue-400",
-    badgeBg: "bg-blue-500/20",
-    badgeText: "text-blue-400",
-  },
-  exam: {
-    icon: AlertCircle,
-    label: "Exam",
-    bgClass: "from-red-500/30 to-red-600/20 text-red-400",
-    badgeBg: "bg-red-500/20",
-    badgeText: "text-red-400",
-  },
-  lab: {
-    icon: BookOpen,
-    label: "Lab",
-    bgClass: "from-purple-500/30 to-purple-600/20 text-purple-400",
-    badgeBg: "bg-purple-500/20",
-    badgeText: "text-purple-400",
-  },
-};
-
-const DEFAULT_EVENT_CONFIG = {
-  icon: FileText,
-  label: "Event",
-  bgClass: "from-slate-500/30 to-slate-600/20 text-slate-400",
-  badgeBg: "bg-slate-500/20",
-  badgeText: "text-slate-400",
-};
-
-function getTypeConfig(type) {
-  return EVENT_TYPE_CONFIG[type] || DEFAULT_EVENT_CONFIG;
-}
-
-// ========== DESKTOP SIDEBAR ==========
-
-function DesktopSidebar({ activeTab, onTabChange, user, onLogout }) {
-  const tabs = [
-    { id: "dashboard", label: "Dashboard", icon: Home },
-    { id: "classes", label: "Classes", icon: Users },
-    { id: "exams", label: "Exams", icon: Calendar },
-    { id: "grades", label: "Grades", icon: ClipboardList },
-  ];
-
+function StatCard({ label, value, icon: Icon, color }) {
   return (
-    <aside className="fixed left-0 top-0 bottom-0 w-64 bg-slate-900/98 backdrop-blur-lg border-r border-white/5 z-40 flex flex-col">
-      {/* Brand */}
-      <div className="p-6 border-b border-white/5">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-2 rounded-lg">
-            <BookOpen size={22} className="text-white" />
-          </div>
-          <span className="text-lg font-bold text-white">School Platform</span>
-        </div>
+    <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-3xl p-5 hover:border-white/10 transition-all group">
+      <div className={`w-12 h-12 rounded-2xl ${color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+        <Icon size={22} className="text-white" />
       </div>
-
-      {/* Nav Items */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-                isActive
-                  ? "bg-blue-600/20 backdrop-blur-sm text-blue-500"
-                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
-              }`}
-            >
-              <Icon size={20} />
-              <span className="text-sm font-medium">{tab.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* User Section */}
-      <div className="p-4 border-t border-white/5">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-blue-800 rounded-full flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-bold text-[10px]">
-              {user?.name?.charAt(0)}
-            </span>
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">
-              {user?.name}
-            </p>
-            <p className="text-[10px] text-slate-500 capitalize">
-              {user?.role}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 bg-red-500/20 text-red-400 font-semibold py-2.5 rounded-xl border border-red-500/30 transition-all hover:bg-red-500/30 text-sm"
-        >
-          <LogOut size={16} />
-          Log Out
-        </button>
-      </div>
-    </aside>
-  );
-}
-
-// ========== MOBILE BOTTOM TAB BAR ==========
-
-function MobileTabBar({ activeTab, onTabChange }) {
-  const tabs = [
-    { id: "dashboard", label: "Dashboard", icon: Home },
-    { id: "classes", label: "Classes", icon: Users },
-    { id: "exams", label: "Exams", icon: Calendar },
-    { id: "grades", label: "Grades", icon: ClipboardList },
-  ];
-
-  return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50">
-      <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-lg" />
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-      <div className="relative flex items-center justify-around py-2 px-2">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={`flex flex-col items-center gap-1.5 py-1.5 px-4 rounded-xl transition-all duration-200 ${
-                isActive
-                  ? "bg-blue-600/20 backdrop-blur-sm"
-                  : "bg-transparent hover:bg-white/5"
-              }`}
-            >
-              <Icon
-                size={22}
-                className={`transition-colors duration-200 ${
-                  isActive ? "text-blue-500" : "text-slate-500"
-                }`}
-              />
-              <span
-                className={`text-[10px] font-medium transition-colors duration-200 ${
-                  isActive ? "text-blue-500" : "text-slate-500"
-                }`}
-              >
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="h-safe-bottom bg-slate-900 pointer-events-none" />
-    </nav>
+      <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">{label}</p>
+      <p className="text-2xl font-black text-white mt-1 tracking-tight">{value}</p>
+    </div>
   );
 }
 
 // ========== SCREENS ==========
 
-function DashboardScreen({ teacherClasses, teacherId }) {
-  const upcomingExams = useMemo(() => {
-    return mockEvents
-      .filter((e) => e.type === "exam" && new Date(e.date) >= new Date())
-      .sort((a, b) => new Date(a.date) - new Date(b.date))
-      .slice(0, 3);
-  }, []);
-
-  const recentGrades = useMemo(() => {
-    return mockGrades
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 5);
-  }, []);
-
-  const totalStudents = useMemo(() => {
-    return new Set(teacherClasses.flatMap((c) => c.students)).size;
-  }, [teacherClasses]);
-
-  const getClassName = (classId) => {
-    const cls = mockClasses.find((c) => c.id === classId);
-    return cls ? cls.name : "Unknown Class";
-  };
+function DashboardScreen({ teacherClasses, onNavigate }) {
+  const todayClasses = teacherClasses.slice(0, 2);
+  const pendingGrades = 12; // Mock
 
   return (
-    <div className="px-4 pb-24 pt-4">
-      {/* Greeting */}
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-white">Welcome back!</h2>
-        <p className="text-slate-300 text-sm mt-1">
-          Here's your teaching overview for this semester.
-        </p>
+    <div className="px-6 py-8 animate-fade-in">
+      <div className="mb-10">
+        <h2 className="text-4xl font-black text-white tracking-tight">Daily <span className="text-blue-500">Pulse</span></h2>
+        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Academic Overview & Operations</p>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center hover:border-white/20 transition-all">
-          <BookOpen size={20} className="text-blue-500 mx-auto mb-1" />
-          <p className="text-white font-bold text-lg">{teacherClasses.length}</p>
-          <p className="text-slate-500 text-[10px]">Classes</p>
-        </div>
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center hover:border-white/20 transition-all">
-          <Users size={20} className="text-emerald-400 mx-auto mb-1" />
-          <p className="text-white font-bold text-lg">{totalStudents}</p>
-          <p className="text-slate-500 text-[10px]">Students</p>
-        </div>
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center hover:border-white/20 transition-all">
-          <GraduationCap size={20} className="text-purple-400 mx-auto mb-1" />
-          <p className="text-white font-bold text-lg">{recentGrades.length}</p>
-          <p className="text-slate-500 text-[10px]">Grades</p>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <StatCard label="Live Classes" value={teacherClasses.length} icon={BookOpen} color="bg-blue-600 shadow-lg shadow-blue-600/20" />
+        <StatCard label="Active Students" value="142" icon={Users} color="bg-indigo-600 shadow-lg shadow-indigo-600/20" />
+        <StatCard label="Ungraded Tasks" value={pendingGrades} icon={CheckCircle2} color="bg-amber-600 shadow-lg shadow-amber-600/20" />
+        <StatCard label="Next Session" value="14:00" icon={Clock} color="bg-emerald-600 shadow-lg shadow-emerald-600/20" />
       </div>
 
-      {/* Your Classes */}
-      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 mb-6 border border-white/10 hover:border-white/20 transition-all">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold text-lg flex items-center gap-2">
-            <BookOpen size={18} />
-            Your Classes
-          </h3>
-          <span className="text-slate-400 text-xs">
-            {teacherClasses.length} total
-          </span>
-        </div>
-        <div className="space-y-2">
-          {teacherClasses.slice(0, 3).map((cls) => (
-            <div
-              key={cls.id}
-              className="bg-white/5 rounded-xl p-3 flex items-center justify-between hover:bg-white/10 transition-all"
-            >
-              <div>
-                <p className="text-white text-sm font-medium">{cls.name}</p>
-                <p className="text-slate-500 text-xs">
-                  {cls.students.length} students • {cls.semester}
-                </p>
-              </div>
-              <ChevronRight size={16} className="text-slate-500" />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Upcoming Exams */}
-      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 mb-6 border border-white/10 hover:border-white/20 transition-all">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold text-lg flex items-center gap-2">
-            <Calendar size={18} />
-            Upcoming Exams
-          </h3>
-          <span className="text-slate-400 text-xs">
-            {upcomingExams.length} scheduled
-          </span>
-        </div>
-        {upcomingExams.length === 0 ? (
-          <div className="text-center py-6">
-            <Calendar size={36} className="text-slate-500 mx-auto mb-2" />
-            <p className="text-slate-400 text-sm">No exams scheduled yet</p>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Today's Schedule */}
+        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-xl font-bold text-white flex items-center gap-3">
+              <Calendar size={20} className="text-blue-500" />
+              Today's Sessions
+            </h3>
+            <button onClick={() => onNavigate('calendar')} className="text-xs font-bold text-blue-500 uppercase tracking-widest hover:text-blue-400">Full Schedule</button>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {upcomingExams.map((exam) => {
-              const config = getTypeConfig(exam.type);
-              const Icon = config.icon;
-              return (
-                <div
-                  key={exam.id}
-                  className="bg-gradient-to-r from-red-500/20 to-red-600/10 backdrop-blur-sm rounded-xl p-3 border border-red-500/20 hover:border-red-500/40 transition-all"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center">
-                        <Icon size={16} className="text-red-400" />
-                      </div>
-                      <div>
-                        <p className="text-white font-semibold text-sm">
-                          {exam.title}
-                        </p>
-                        <p className="text-slate-400 text-xs">
-                          {getClassName(exam.classId)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-white/80 text-xs font-medium">
-                        {formatDate(exam.date)}
-                      </p>
-                      <p className="text-slate-500 text-[10px]">{exam.time}</p>
-                    </div>
-                  </div>
+          <div className="space-y-4">
+            {todayClasses.map((cls, idx) => (
+              <div key={idx} className="flex items-center gap-5 p-5 bg-white/5 rounded-3xl border border-white/5 hover:bg-white/10 transition-all group cursor-pointer">
+                <div className="w-14 h-14 bg-slate-950 rounded-2xl flex flex-col items-center justify-center border border-white/5 text-center">
+                  <span className="text-[10px] text-slate-500 font-black uppercase">Start</span>
+                  <span className="text-sm text-white font-bold leading-none mt-0.5">{cls.time.split(' ')[0]}</span>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Recent Grade Entries */}
-      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold text-lg flex items-center gap-2">
-            <GraduationCap size={18} />
-            Recent Grade Entries
-          </h3>
-          <span className="text-slate-400 text-xs">
-            {recentGrades.length} recent
-          </span>
-        </div>
-        <div className="space-y-2">
-          {recentGrades.slice(0, 4).map((grade) => {
-            const percentage = Math.round((grade.score / grade.maxScore) * 100);
-            let textColor = "text-emerald-400";
-            if (percentage < 60) textColor = "text-red-400";
-            else if (percentage < 75) textColor = "text-yellow-400";
-
-            return (
-              <div
-                key={grade.id}
-                className="bg-white/5 rounded-xl p-3 flex items-center justify-between hover:bg-white/10 transition-all"
-              >
-                <div>
-                  <p className="text-white text-sm font-medium">
-                    {grade.assignment}
-                  </p>
-                  <p className="text-slate-500 text-xs">{formatDate(grade.date)}</p>
+                <div className="flex-1">
+                  <h4 className="text-white font-bold group-hover:text-blue-400 transition-colors">{cls.name}</h4>
+                  <p className="text-slate-500 text-xs font-medium uppercase tracking-wider mt-0.5">{cls.code} • Room 302</p>
                 </div>
-                <span className={`font-bold ${textColor}`}>
-                  {grade.score}/{grade.maxScore}
-                </span>
+                <ChevronRight size={18} className="text-slate-700 group-hover:text-white transition-colors" />
               </div>
-            );
-          })}
+            ))}
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8">
+          <h3 className="text-xl font-bold text-white mb-8 flex items-center gap-3">
+            <Layout size={20} className="text-indigo-500" />
+            Quick Access
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            <button onClick={() => onNavigate('classes')} className="flex flex-col items-center justify-center gap-4 p-8 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/20 rounded-[2rem] transition-all group">
+              <Plus size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
+              <span className="text-white text-xs font-bold uppercase tracking-widest">Post Grade</span>
+            </button>
+            <button className="flex flex-col items-center justify-center gap-4 p-8 bg-indigo-600/10 hover:bg-indigo-600/20 border border-indigo-500/20 rounded-[2rem] transition-all group">
+              <Bell size={32} className="text-indigo-400 group-hover:scale-110 transition-transform" />
+              <span className="text-white text-xs font-bold uppercase tracking-widest">Announce</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -409,601 +129,272 @@ function DashboardScreen({ teacherClasses, teacherId }) {
 }
 
 function ClassesScreen({ teacherClasses }) {
-  const getClassDetails = (classId) => {
-    return mockClasses.find((c) => c.id === classId);
-  };
+  const [selectedClass, setSelectedClass] = useState(null);
 
-  return (
-    <div className="px-4 pb-24 pt-4">
-      <h2 className="text-2xl font-bold text-white mb-6">My Classes</h2>
-
-      {teacherClasses.length === 0 ? (
-        <div className="text-center py-12">
-          <Users size={40} className="text-slate-500 mx-auto mb-3" />
-          <p className="text-slate-400 text-sm">No classes assigned yet</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {teacherClasses.map((cls) => (
-            <div
-              key={cls.id}
-              className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="text-white font-semibold text-lg">{cls.name}</h3>
-                  <p className="text-slate-400 text-sm">{cls.code}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-blue-500 font-bold text-lg">
-                    {cls.students.length}
-                  </p>
-                  <p className="text-slate-500 text-xs">Students</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="bg-white/5 rounded-xl p-3 text-center">
-                  <p className="text-slate-500 text-xs">Semester</p>
-                  <p className="text-white font-semibold text-sm mt-1">
-                    {cls.semester}
-                  </p>
-                </div>
-                <div className="bg-white/5 rounded-xl p-3 text-center">
-                  <p className="text-slate-500 text-xs">Meeting Time</p>
-                  <p className="text-white font-semibold text-sm mt-1">
-                    {cls.time || "TBA"}
-                  </p>
-                </div>
-              </div>
-
-              <button className="w-full flex items-center justify-center gap-2 bg-blue-600/20 text-blue-500 font-semibold py-2 rounded-xl border border-blue-500/30 transition-all hover:bg-blue-600/30 text-sm">
-                <Users size={16} />
-                View Students ({cls.students.length})
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ExamsScreen() {
-  const [exams, setExams] = useState([]);
-  const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    date: "",
-    time: "",
-    classId: "",
-  });
-
-  const upcomingExams = useMemo(() => {
-    return mockEvents
-      .filter((e) => e.type === "exam" && new Date(e.date) >= new Date())
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-  }, []);
-
-  const pastExams = useMemo(() => {
-    return mockEvents
-      .filter((e) => e.type === "exam" && new Date(e.date) < new Date())
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 5);
-  }, []);
-
-  const getClassName = (classId) => {
-    const cls = mockClasses.find((c) => c.id === classId);
-    return cls ? cls.name : "Unknown Class";
-  };
-
-  const handleAddExam = (e) => {
-    e.preventDefault();
-    // In a real app, this would save to backend
-    setShowForm(false);
-    setFormData({ title: "", date: "", time: "", classId: "" });
-  };
-
-  return (
-    <div className="px-4 pb-24 pt-4">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white">Exam Planning</h2>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 bg-blue-600 text-white font-semibold py-2 px-4 rounded-xl transition-all hover:bg-blue-700 text-sm"
-        >
-          <Plus size={16} />
-          Schedule Exam
+  if (selectedClass) {
+    const classGrades = mockGrades.filter(g => g.classId === selectedClass.id);
+    
+    return (
+      <div className="px-6 py-8 animate-fade-in">
+        <button onClick={() => setSelectedClass(null)} className="flex items-center gap-2 text-slate-400 hover:text-white mb-8 transition-colors group">
+          <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+          <span className="text-xs font-bold uppercase tracking-widest">Back to Classes</span>
         </button>
-      </div>
 
-      {/* Add Exam Form */}
-      {showForm && (
-        <div className="bg-blue-600/20 backdrop-blur-sm rounded-2xl p-5 mb-6 border border-blue-500/30">
-          <h3 className="text-white font-semibold mb-4">Schedule New Exam</h3>
-          <form onSubmit={handleAddExam} className="space-y-4">
-            <div>
-              <label className="text-slate-300 text-sm font-medium">
-                Exam Title
-              </label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                placeholder="e.g., Midterm Exam"
-                className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-slate-300 text-sm font-medium">Date</label>
-                <input
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) =>
-                    setFormData({ ...formData, date: e.target.value })
-                  }
-                  className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="text-slate-300 text-sm font-medium">Time</label>
-                <input
-                  type="time"
-                  value={formData.time}
-                  onChange={(e) =>
-                    setFormData({ ...formData, time: e.target.value })
-                  }
-                  className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-blue-500"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-slate-300 text-sm font-medium">Class</label>
-              <select
-                value={formData.classId}
-                onChange={(e) =>
-                  setFormData({ ...formData, classId: e.target.value })
-                }
-                className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-blue-500"
-              >
-                <option value="">Select a class</option>
-                {mockClasses.map((cls) => (
-                  <option key={cls.id} value={cls.id}>
-                    {cls.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex gap-3">
-              <button
-                type="submit"
-                className="flex-1 bg-blue-600 text-white font-semibold py-2 rounded-xl transition-all hover:bg-blue-700"
-              >
-                Schedule
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowForm(false)}
-                className="flex-1 bg-slate-600 text-white font-semibold py-2 rounded-xl transition-all hover:bg-slate-700"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div>
+            <h2 className="text-4xl font-black text-white tracking-tight">{selectedClass.name}</h2>
+            <p className="text-slate-500 font-medium mt-1 uppercase text-xs tracking-[0.2em]">{selectedClass.code} • Grade Management</p>
+          </div>
+          <button className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-2xl transition-all shadow-lg shadow-blue-600/20 flex items-center gap-2 text-sm">
+            <Plus size={18} />
+            Bulk Grade Entry
+          </button>
         </div>
-      )}
 
-      {/* Upcoming Exams */}
-      <div className="mb-6">
-        <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
-          <Calendar size={18} />
-          Upcoming Exams
-        </h3>
-        {upcomingExams.length === 0 ? (
-          <div className="bg-white/5 rounded-xl p-6 text-center">
-            <Calendar size={32} className="text-slate-500 mx-auto mb-2" />
-            <p className="text-slate-400 text-sm">No upcoming exams scheduled</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {upcomingExams.map((exam) => (
-              <div
-                key={exam.id}
-                className="bg-gradient-to-r from-red-500/20 to-red-600/10 backdrop-blur-sm rounded-xl p-4 border border-red-500/20 hover:border-red-500/40 transition-all"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-white font-semibold">{exam.title}</h4>
-                  <span className="text-red-400 text-xs font-medium">
-                    {formatDate(exam.date)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-slate-400 text-sm">
-                    {getClassName(exam.classId)} • {exam.time}
-                  </p>
-                  <div className="flex gap-2">
-                    <button className="p-2 bg-white/10 rounded-lg text-slate-400 hover:text-blue-400 transition-all">
-                      <Edit2 size={14} />
-                    </button>
-                    <button className="p-2 bg-white/10 rounded-lg text-slate-400 hover:text-red-400 transition-all">
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Past Exams */}
-      {pastExams.length > 0 && (
-        <div>
-          <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
-            <Clock size={18} />
-            Past Exams
-          </h3>
-          <div className="space-y-3">
-            {pastExams.map((exam) => (
-              <div
-                key={exam.id}
-                className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-white/20 transition-all"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-white font-semibold">{exam.title}</h4>
-                    <p className="text-slate-400 text-sm">
-                      {getClassName(exam.classId)} • {formatDate(exam.date)}
-                    </p>
-                  </div>
-                  <span className="text-slate-500 text-xs">Completed</span>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] overflow-hidden">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b border-white/5">
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Assignment</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Weight</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Average</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {classGrades.map((grade, idx) => (
+                <tr key={idx} className="hover:bg-white/[0.02] transition-colors group">
+                  <td className="px-8 py-6">
+                    <p className="text-white font-bold">{grade.assignment}</p>
+                    <p className="text-slate-500 text-[10px] font-bold mt-1 uppercase tracking-tighter">{formatDate(grade.date)}</p>
+                  </td>
+                  <td className="px-8 py-6">
+                    <span className="bg-white/5 px-3 py-1.5 rounded-lg text-slate-300 text-[10px] font-bold border border-white/5">{grade.weight}%</span>
+                  </td>
+                  <td className="px-8 py-6">
+                    <p className="text-white font-bold">{grade.score}/{grade.maxScore}</p>
+                  </td>
+                  <td className="px-8 py-6 text-right">
+                    <button className="text-blue-500 hover:text-blue-400 font-bold text-xs uppercase tracking-widest">Edit</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
-    </div>
-  );
-}
-
-function GradesScreen() {
-  const [selectedClass, setSelectedClass] = useState("");
-  const [gradeForm, setGradeForm] = useState({
-    studentId: "",
-    assignmentName: "",
-    score: "",
-    maxScore: "100",
-  });
-
-  const filteredGrades = useMemo(() => {
-    if (!selectedClass) return [];
-    return mockGrades
-      .filter((g) => g.classId === selectedClass)
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
-  }, [selectedClass]);
-
-  const getClassName = (classId) => {
-    const cls = mockClasses.find((c) => c.id === classId);
-    return cls ? cls.name : "Unknown Class";
-  };
-
-  const getStudentName = (studentId) => {
-    const student = mockStudents.find((s) => s.id === studentId);
-    return student ? student.name : "Unknown Student";
-  };
-
-  const handleSubmitGrade = (e) => {
-    e.preventDefault();
-    // In a real app, this would save to backend
-    setGradeForm({
-      studentId: "",
-      assignmentName: "",
-      score: "",
-      maxScore: "100",
-    });
-  };
+      </div>
+    );
+  }
 
   return (
-    <div className="px-4 pb-24 pt-4">
-      <h2 className="text-2xl font-bold text-white mb-6">Grade Entry</h2>
-
-      {/* Select Class */}
-      <div className="mb-6">
-        <label className="text-slate-300 text-sm font-medium">Select Class</label>
-        <select
-          value={selectedClass}
-          onChange={(e) => setSelectedClass(e.target.value)}
-          className="w-full mt-2 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-blue-500"
-        >
-          <option value="">Choose a class...</option>
-          {mockClasses.map((cls) => (
-            <option key={cls.id} value={cls.id}>
-              {cls.name}
-            </option>
-          ))}
-        </select>
+    <div className="px-6 py-8 animate-fade-in">
+      <div className="mb-10">
+        <h2 className="text-4xl font-black text-white tracking-tight">Assigned <span className="text-blue-500">Modules</span></h2>
+        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Curriculum & Student Tracking</p>
       </div>
 
-      {selectedClass && (
-        <>
-          {/* Add Grade Form */}
-          <div className="bg-blue-600/20 backdrop-blur-sm rounded-2xl p-5 mb-6 border border-blue-500/30">
-            <h3 className="text-white font-semibold mb-4">Enter New Grade</h3>
-            <form onSubmit={handleSubmitGrade} className="space-y-4">
-              <div>
-                <label className="text-slate-300 text-sm font-medium">
-                  Student
-                </label>
-                <select
-                  value={gradeForm.studentId}
-                  onChange={(e) =>
-                    setGradeForm({ ...gradeForm, studentId: e.target.value })
-                  }
-                  className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-blue-500"
-                >
-                  <option value="">Select student...</option>
-                  {mockClasses
-                    .find((c) => c.id === selectedClass)
-                    ?.students.map((studentId) => (
-                      <option key={studentId} value={studentId}>
-                        {getStudentName(studentId)}
-                      </option>
-                    ))}
-                </select>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {teacherClasses.map((cls) => (
+          <div key={cls.id} onClick={() => setSelectedClass(cls)} className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2rem] p-6 hover:border-blue-500/50 hover:bg-slate-900/60 transition-all cursor-pointer group">
+            <div className="flex justify-between items-start mb-6">
+              <div className="w-14 h-14 bg-blue-600/10 rounded-2xl flex items-center justify-center border border-blue-500/20 group-hover:bg-blue-600 transition-colors">
+                <BookOpen size={24} className="text-blue-400 group-hover:text-white transition-colors" />
               </div>
-              <div>
-                <label className="text-slate-300 text-sm font-medium">
-                  Assignment Name
-                </label>
-                <input
-                  type="text"
-                  value={gradeForm.assignmentName}
-                  onChange={(e) =>
-                    setGradeForm({
-                      ...gradeForm,
-                      assignmentName: e.target.value,
-                    })
-                  }
-                  placeholder="e.g., Quiz 1"
-                  className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                />
+              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest group-hover:text-blue-400">{cls.semester}</span>
+            </div>
+            <h3 className="text-xl font-bold text-white mb-2">{cls.name}</h3>
+            <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-6">{cls.code}</p>
+            <div className="flex items-center justify-between pt-6 border-t border-white/5">
+              <div className="flex -space-x-3">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="w-8 h-8 bg-slate-800 border-2 border-slate-900 rounded-full flex items-center justify-center text-[10px] font-bold text-white uppercase">S</div>
+                ))}
+                <div className="w-8 h-8 bg-blue-600/20 border-2 border-slate-900 rounded-full flex items-center justify-center text-[10px] font-bold text-blue-400">+{cls.students.length - 3}</div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-slate-300 text-sm font-medium">
-                    Score
-                  </label>
-                  <input
-                    type="number"
-                    value={gradeForm.score}
-                    onChange={(e) =>
-                      setGradeForm({ ...gradeForm, score: e.target.value })
-                    }
-                    placeholder="Score"
-                    className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-300 text-sm font-medium">
-                    Max Score
-                  </label>
-                  <input
-                    type="number"
-                    value={gradeForm.maxScore}
-                    onChange={(e) =>
-                      setGradeForm({ ...gradeForm, maxScore: e.target.value })
-                    }
-                    className="w-full mt-1 px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="w-full bg-blue-600 text-white font-semibold py-2 rounded-xl transition-all hover:bg-blue-700"
-              >
-                Submit Grade
+              <button className="flex items-center gap-1.5 text-xs font-bold text-white/50 group-hover:text-white transition-colors uppercase tracking-widest">
+                Class Ledger
+                <ChevronRight size={14} />
               </button>
-            </form>
+            </div>
           </div>
-
-          {/* Grades List */}
-          <div>
-            <h3 className="text-white font-semibold text-lg mb-4">
-              {getClassName(selectedClass)} - Recent Grades
-            </h3>
-            {filteredGrades.length === 0 ? (
-              <div className="bg-white/5 rounded-xl p-6 text-center">
-                <GraduationCap size={32} className="text-slate-500 mx-auto mb-2" />
-                <p className="text-slate-400 text-sm">No grades entered yet</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredGrades.map((grade) => {
-                  const percentage = Math.round(
-                    (grade.score / grade.maxScore) * 100
-                  );
-                  let textColor = "text-emerald-400";
-                  if (percentage < 60) textColor = "text-red-400";
-                  else if (percentage < 75) textColor = "text-yellow-400";
-
-                  return (
-                    <div
-                      key={grade.id}
-                      className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-white/20 transition-all"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-white font-semibold">
-                            {grade.assignment}
-                          </p>
-                          <p className="text-slate-400 text-sm">
-                            {getStudentName(grade.studentId)} •{" "}
-                            {formatDate(grade.date)}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className={`font-bold ${textColor}`}>
-                            {grade.score}/{grade.maxScore}
-                          </p>
-                          <p className="text-slate-500 text-xs">{percentage}%</p>
-                        </div>
-                      </div>
-                      <div className="mt-2 w-full bg-white/5 rounded-full h-1.5">
-                        <div
-                          className={`h-1.5 rounded-full transition-all duration-700 ${
-                            percentage >= 75
-                              ? "bg-emerald-400"
-                              : percentage >= 60
-                                ? "bg-yellow-400"
-                                : "bg-red-400"
-                          }`}
-                          style={{ width: `${Math.min(percentage, 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </>
-      )}
+        ))}
+      </div>
     </div>
   );
 }
 
-function ProfileScreen() {
+function AccountScreen() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const stats = useMemo(() => {
-    const classes = mockClasses.length; // Simplified for demo
-    const students = mockStudents.length;
-    return { classes, students };
-  }, []);
-
-  const handleProfileLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
   return (
-    <div className="px-4 pb-24 pt-4">
-      <h2 className="text-2xl font-bold text-white mb-6">Profile</h2>
-
-      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/10 mb-6 text-center hover:border-white/20 hover:bg-white/[0.12] transition-all">
-        <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-blue-500/30 shadow-lg shadow-blue-500/10">
-          <span className="text-white font-bold text-2xl">
-            {getInitials(user?.name || "")}
-          </span>
-        </div>
-        <h3 className="text-white font-bold text-xl">{user?.name}</h3>
-        <p className="text-slate-400 text-sm capitalize">{user?.role}</p>
-        <p className="text-slate-500 text-xs mt-1">{user?.email}</p>
+    <div className="px-6 py-8 animate-fade-in max-w-4xl">
+      <div className="mb-10">
+        <h2 className="text-4xl font-black text-white tracking-tight">Teacher <span className="text-blue-500">Identity</span></h2>
+        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Profile & Authentication Control</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center">
-          <BookOpen size={20} className="text-blue-500 mx-auto mb-1" />
-          <p className="text-white font-bold text-lg">{stats.classes}</p>
-          <p className="text-slate-500 text-[10px]">Classes</p>
+      <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-10 mb-8 flex flex-col items-center text-center">
+        <div className="relative group">
+          <div className="w-32 h-32 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-[2.5rem] flex items-center justify-center shadow-2xl transform group-hover:rotate-6 transition-transform">
+            <span className="text-white font-black text-4xl">{getInitials(user?.name || "")}</span>
+          </div>
+          <div className="absolute -bottom-2 -right-2 bg-emerald-500 w-8 h-8 rounded-full border-4 border-slate-950 flex items-center justify-center">
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+          </div>
         </div>
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center">
-          <Users size={20} className="text-emerald-400 mx-auto mb-1" />
-          <p className="text-white font-bold text-lg">{stats.students}</p>
-          <p className="text-slate-500 text-[10px]">Students</p>
+        <h3 className="text-3xl font-black text-white mt-8">{user?.name}</h3>
+        <p className="text-blue-500 font-black uppercase text-xs tracking-[0.3em] mt-2">Faculty Member • {user?.id}</p>
+        <div className="flex items-center gap-3 mt-6">
+          <span className="bg-white/5 border border-white/5 px-4 py-2 rounded-xl text-slate-400 text-[10px] font-bold uppercase">{user?.email}</span>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <button className="flex items-center justify-between p-6 bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl transition-all group">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-slate-950 rounded-2xl flex items-center justify-center border border-white/5">
+              <ShieldCheck size={20} className="text-blue-500" />
+            </div>
+            <div className="text-left">
+              <p className="text-white font-bold">Two-Factor Auth</p>
+              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tighter">Secure Account Access</p>
+            </div>
+          </div>
+          <ChevronRight size={18} className="text-slate-700 group-hover:text-white" />
+        </button>
+        <button className="flex items-center justify-between p-6 bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl transition-all group">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-slate-950 rounded-2xl flex items-center justify-center border border-white/5">
+              <Settings size={20} className="text-indigo-500" />
+            </div>
+            <div className="text-left">
+              <p className="text-white font-bold">Preferences</p>
+              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tighter">System & UI Tuning</p>
+            </div>
+          </div>
+          <ChevronRight size={18} className="text-slate-700 group-hover:text-white" />
+        </button>
       </div>
 
       <button
-        onClick={handleProfileLogout}
-        className="w-full bg-red-500/20 backdrop-blur-sm text-red-400 font-semibold py-4 rounded-2xl border border-red-500/30 transition-all hover:bg-red-500/30 hover:border-red-500/50 flex items-center justify-center gap-2"
+        onClick={() => { logout(); navigate("/login"); }}
+        className="w-full bg-red-500/10 hover:bg-red-500/20 text-red-500 font-black py-6 rounded-[2rem] border border-red-500/20 transition-all flex items-center justify-center gap-3 uppercase text-xs tracking-[0.2em]"
       >
-        <LogOut size={18} /> Log Out
+        <LogOut size={20} />
+        Terminate Session
       </button>
     </div>
   );
 }
 
-// ========== MAIN EXPORT ==========
+// ========== MAIN DASHBOARD ==========
 
 export default function TeacherDashboard() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("dashboard");
   const isDesktop = useMediaQuery(1024);
 
-  // Get teacher's classes
   const teacherClasses = useMemo(
     () => mockClasses.filter((c) => c.teacherId === user?.id),
     [user?.id]
   );
 
+  const navItems = [
+    { id: "dashboard", label: "Hub", icon: Layout },
+    { id: "classes", label: "Ledger", icon: BookOpen },
+    { id: "calendar", label: "Events", icon: Calendar },
+    { id: "account", label: "Vault", icon: User },
+  ];
+
   const renderContent = () => {
     switch (activeTab) {
-      case "dashboard":
-        return (
-          <DashboardScreen teacherClasses={teacherClasses} teacherId={user?.id} />
-        );
-      case "classes":
-        return <ClassesScreen teacherClasses={teacherClasses} />;
-      case "exams":
-        return <ExamsScreen />;
-      case "grades":
-        return <GradesScreen />;
-      default:
-        return (
-          <DashboardScreen teacherClasses={teacherClasses} teacherId={user?.id} />
-        );
+      case "dashboard": return <DashboardScreen teacherClasses={teacherClasses} onNavigate={setActiveTab} />;
+      case "classes": return <ClassesScreen teacherClasses={teacherClasses} />;
+      case "account": return <AccountScreen />;
+      default: return <div className="p-10 text-slate-500 font-bold uppercase tracking-[0.2em]">Deployment in Progress...</div>;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 relative">
-      {/* Top Status Bar */}
-      <div className="h-14 bg-slate-900/50 backdrop-blur-sm flex items-center justify-between px-6 border-b border-white/5 relative z-40">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-1.5 rounded-lg">
-            <BookOpen size={20} className="text-white" />
-          </div>
-          <h1 className="text-lg font-bold text-white">School Platform</h1>
-        </div>
-        {!isDesktop && (
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-800 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-[10px]">
-                {user?.name?.charAt(0)}
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Main Content */}
-      <div
-        className={`pt-2 ${
-          isDesktop ? "ml-64 min-h-[calc(100vh-3.5rem)]" : "pb-20"
-        }`}
-      >
-        {renderContent()}
-      </div>
-
+    <div className="min-h-screen bg-[#020617] flex">
       {/* Desktop Sidebar */}
       {isDesktop && (
-        <DesktopSidebar
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          user={user}
-          onLogout={logout}
-        />
+        <aside className="w-80 border-r border-white/5 bg-slate-950/50 backdrop-blur-3xl flex flex-col p-8 fixed h-full z-50">
+          <div className="flex items-center gap-3 mb-12">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-600/20">
+              <ShieldCheck size={20} className="text-white" />
+            </div>
+            <span className="text-2xl font-black text-white tracking-tighter italic">EDU<span className="text-blue-500">FLOW</span></span>
+          </div>
+
+          <nav className="flex-1 space-y-2">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all duration-300 ${
+                  activeTab === item.id
+                    ? "bg-blue-600 text-white shadow-xl shadow-blue-600/20 font-bold"
+                    : "text-slate-500 hover:text-white hover:bg-white/5 font-medium"
+                }`}
+              >
+                <item.icon size={20} />
+                <span className="text-sm uppercase tracking-widest">{item.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="pt-8 border-t border-white/5">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <span className="text-white font-black text-sm">{getInitials(user?.name || "")}</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white truncate">{user?.name}</p>
+                <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest">FACULTY</p>
+              </div>
+            </div>
+            <button onClick={() => { logout(); }} className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-red-500/10 hover:text-red-500 py-4 rounded-2xl text-slate-500 text-xs font-black uppercase tracking-[0.2em] border border-white/5 transition-all">
+              <LogOut size={16} />
+              Sign Out
+            </button>
+          </div>
+        </aside>
       )}
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Main Content */}
+      <main className={`flex-1 ${isDesktop ? "ml-80" : "pb-24"}`}>
+        {!isDesktop && (
+          <header className="h-20 bg-slate-950/50 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-6 sticky top-0 z-40">
+            <span className="text-xl font-black text-white italic">EDU<span className="text-blue-500">FLOW</span></span>
+            <div className="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+              <span className="text-white font-black text-[10px]">{getInitials(user?.name || "")}</span>
+            </div>
+          </header>
+        )}
+        <div className="max-w-[1400px] mx-auto">
+          {renderContent()}
+        </div>
+      </main>
+
+      {/* Mobile Nav */}
       {!isDesktop && (
-        <MobileTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+        <nav className="fixed bottom-0 left-0 right-0 bg-slate-950/80 backdrop-blur-2xl border-t border-white/5 px-6 py-4 flex items-center justify-around z-50">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center gap-1.5 transition-all ${
+                activeTab === item.id ? "text-blue-500" : "text-slate-600"
+              }`}
+            >
+              <item.icon size={22} />
+              <span className="text-[10px] font-black uppercase tracking-tighter">{item.label}</span>
+            </button>
+          ))}
+        </nav>
       )}
     </div>
   );

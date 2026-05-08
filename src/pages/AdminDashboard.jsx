@@ -3,22 +3,25 @@ import { useNavigate } from "react-router-dom";
 import { useState, useMemo, useEffect } from "react";
 import {
   LogOut,
+  ShieldCheck,
+  Layout,
   BookOpen,
-  Home,
   Calendar,
   Users,
-  GraduationCap,
-  User,
-  Settings,
+  ChevronRight,
   Plus,
   Search,
-  ChevronRight,
-  MoreVertical,
-  ShieldCheck,
-  TrendingUp,
+  CheckCircle2,
   Clock,
-  Layout,
+  User,
+  Settings,
+  MoreVertical,
   Briefcase,
+  TrendingUp,
+  Cpu,
+  Database,
+  Activity,
+  ArrowUpRight,
 } from "lucide-react";
 import { mockClasses, mockEvents, mockUsers, mockStudents } from "../utils/mockData";
 
@@ -34,7 +37,6 @@ function useMediaQuery(width) {
   return isDesktop;
 }
 
-// Helper: get initials
 const getInitials = (name) =>
   name
     .split(" ")
@@ -42,219 +44,94 @@ const getInitials = (name) =>
     .join("")
     .toUpperCase();
 
-// Helper: format date for display
 const formatDate = (dateStr) => {
   const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-// ========== DESKTOP SIDEBAR ==========
+// ========== COMPONENTS ==========
 
-function DesktopSidebar({ activeTab, onTabChange, user, onLogout }) {
-  const tabs = [
-    { id: "dashboard", label: "Dashboard", icon: Layout },
-    { id: "classes", label: "Classes", icon: BookOpen },
-    { id: "teachers", label: "Teachers", icon: Briefcase },
-    { id: "calendar", label: "Calendar", icon: Calendar },
-    { id: "account", label: "Account", icon: User },
-  ];
-
+function StatCard({ label, value, icon: Icon, color, trend }) {
   return (
-    <aside className="fixed left-0 top-0 bottom-0 w-64 bg-slate-900/98 backdrop-blur-lg border-r border-white/5 z-40 flex flex-col">
-      <div className="p-6 border-b border-white/5">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-2 rounded-lg">
-            <ShieldCheck size={22} className="text-white" />
-          </div>
-          <span className="text-lg font-bold text-white">Admin Panel</span>
-        </div>
+    <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-3xl p-5 hover:border-white/10 transition-all group relative overflow-hidden">
+      <div className={`w-12 h-12 rounded-2xl ${color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+        <Icon size={22} className="text-white" />
       </div>
-
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-                isActive
-                  ? "bg-blue-600/20 backdrop-blur-sm text-blue-500"
-                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
-              }`}
-            >
-              <Icon size={20} />
-              <span className="text-sm font-medium">{tab.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="p-4 border-t border-white/5">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-9 h-9 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-bold text-[10px]">
-              {user?.name?.charAt(0)}
-            </span>
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">
-              {user?.name}
-            </p>
-            <p className="text-[10px] text-slate-500 capitalize">
-              {user?.role}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 bg-red-500/20 text-red-400 font-semibold py-2.5 rounded-xl border border-red-500/30 transition-all hover:bg-red-500/30 text-sm"
-        >
-          <LogOut size={16} />
-          Log Out
-        </button>
+      <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">{label}</p>
+      <div className="flex items-baseline gap-2 mt-1">
+        <p className="text-2xl font-black text-white tracking-tight">{value}</p>
+        {trend && <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded-lg">{trend}</span>}
       </div>
-    </aside>
-  );
-}
-
-// ========== MOBILE BOTTOM TAB BAR ==========
-
-function MobileTabBar({ activeTab, onTabChange }) {
-  const tabs = [
-    { id: "dashboard", label: "Dash", icon: Layout },
-    { id: "classes", label: "Classes", icon: BookOpen },
-    { id: "teachers", label: "Teachers", icon: Briefcase },
-    { id: "account", label: "Account", icon: User },
-  ];
-
-  return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50">
-      <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-lg" />
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-      <div className="relative flex items-center justify-around py-2 px-2">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={`flex flex-col items-center gap-1.5 py-1.5 px-4 rounded-xl transition-all duration-200 ${
-                isActive
-                  ? "bg-blue-600/20 backdrop-blur-sm"
-                  : "bg-transparent hover:bg-white/5"
-              }`}
-            >
-              <Icon
-                size={22}
-                className={`transition-colors duration-200 ${
-                  isActive ? "text-blue-500" : "text-slate-500"
-                }`}
-              />
-              <span
-                className={`text-[10px] font-medium transition-colors duration-200 ${
-                  isActive ? "text-blue-500" : "text-slate-500"
-                }`}
-              >
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+    </div>
   );
 }
 
 // ========== SCREENS ==========
 
-function DashboardScreen() {
-  const stats = [
-    { label: "Total Students", value: mockStudents.length, icon: Users, color: "text-blue-400", bg: "bg-blue-400/10" },
-    { label: "Total Teachers", value: mockUsers.filter(u => u.role === 'teacher').length, icon: Briefcase, color: "text-emerald-400", bg: "bg-emerald-400/10" },
-    { label: "Total Classes", value: mockClasses.length, icon: BookOpen, color: "text-purple-400", bg: "bg-purple-400/10" },
-    { label: "System Health", value: "98%", icon: ShieldCheck, color: "text-amber-400", bg: "bg-amber-400/10" },
+function DashboardScreen({ onNavigate }) {
+  const systemMetrics = [
+    { label: "CPU Load", value: "24%", icon: Cpu, color: "bg-blue-600 shadow-lg shadow-blue-600/20" },
+    { label: "DB Latency", value: "12ms", icon: Database, color: "bg-indigo-600 shadow-lg shadow-indigo-600/20" },
+    { label: "Active Sessions", value: "842", icon: Activity, color: "bg-emerald-600 shadow-lg shadow-emerald-600/20" },
+    { label: "Storage", value: "68%", icon: Database, color: "bg-amber-600 shadow-lg shadow-amber-600/20" },
+  ];
+
+  const recentLogs = [
+    { event: "New Teacher Registration", user: "Admin", time: "2m ago", status: "success" },
+    { event: "Class Schedule Updated", user: "Dr. Smith", time: "15m ago", status: "success" },
+    { event: "System Backup", user: "Automated", time: "1h ago", status: "success" },
+    { event: "Failed Login Attempt", user: "Unknown", time: "2h ago", status: "warning" },
   ];
 
   return (
-    <div className="px-4 pb-24 pt-4">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-white">System Overview</h2>
-        <p className="text-slate-300 text-sm mt-1">
-          Monitor and manage the entire school platform.
-        </p>
+    <div className="px-6 py-8 animate-fade-in">
+      <div className="mb-10">
+        <h2 className="text-4xl font-black text-white tracking-tight">System <span className="text-amber-500">Control</span></h2>
+        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Infrastructure & Administrative Oversight</p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map((stat, idx) => (
-          <div key={idx} className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-4 hover:border-white/20 transition-all">
-            <div className={`w-10 h-10 ${stat.bg} rounded-xl flex items-center justify-center mb-3`}>
-              <stat.icon size={20} className={stat.color} />
-            </div>
-            <p className="text-slate-500 text-xs font-medium uppercase tracking-wider">{stat.label}</p>
-            <p className="text-2xl font-bold text-white mt-1">{stat.value}</p>
-          </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        {systemMetrics.map((metric, idx) => (
+          <StatCard key={idx} {...metric} />
         ))}
       </div>
 
-      {/* Recent Activity */}
-      <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5 mb-8">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-white font-semibold text-lg flex items-center gap-2">
-            <TrendingUp size={18} />
-            Quick Actions
-          </h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* System Logs */}
+        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-xl font-bold text-white flex items-center gap-3">
+              <Clock size={20} className="text-amber-500" />
+              Real-time Logs
+            </h3>
+            <button className="text-xs font-bold text-amber-500 uppercase tracking-widest hover:text-amber-400">Export All</button>
+          </div>
+          <div className="space-y-4">
+            {recentLogs.map((log, idx) => (
+              <div key={idx} className="flex items-center gap-5 p-5 bg-white/5 rounded-3xl border border-white/5 hover:bg-white/10 transition-all group cursor-pointer">
+                <div className={`w-3 h-3 rounded-full ${log.status === 'success' ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
+                <div className="flex-1">
+                  <h4 className="text-white font-bold group-hover:text-amber-400 transition-colors">{log.event}</h4>
+                  <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-0.5">{log.user} • {log.time}</p>
+                </div>
+                <ArrowUpRight size={18} className="text-slate-700 group-hover:text-white transition-colors" />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button className="flex flex-col items-center justify-center gap-3 p-6 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/20 rounded-2xl transition-all">
-            <Plus size={24} className="text-blue-400" />
-            <span className="text-white font-medium">New Class</span>
-          </button>
-          <button className="flex flex-col items-center justify-center gap-3 p-6 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/20 rounded-2xl transition-all">
-            <Users size={24} className="text-emerald-400" />
-            <span className="text-white font-medium">Register Student</span>
-          </button>
-          <button className="flex flex-col items-center justify-center gap-3 p-6 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/20 rounded-2xl transition-all">
-            <Calendar size={24} className="text-purple-400" />
-            <span className="text-white font-medium">Add Event</span>
-          </button>
-        </div>
-      </div>
 
-      {/* Server Status */}
-      <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
-        <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
-          <ShieldCheck size={18} />
-          System Status
-        </h3>
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-slate-400 text-sm">Database</span>
-            <span className="flex items-center gap-1.5 text-emerald-400 text-xs font-bold bg-emerald-400/10 px-2.5 py-1 rounded-full border border-emerald-400/20">
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-              ONLINE
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-slate-400 text-sm">Auth Service</span>
-            <span className="flex items-center gap-1.5 text-emerald-400 text-xs font-bold bg-emerald-400/10 px-2.5 py-1 rounded-full border border-emerald-400/20">
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-              STABLE
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-slate-400 text-sm">File Storage</span>
-            <span className="flex items-center gap-1.5 text-blue-400 text-xs font-bold bg-blue-400/10 px-2.5 py-1 rounded-full border border-blue-400/20">
-              <div className="w-1.5 h-1.5 bg-blue-400 rounded-full" />
-              92% CAPACITY
-            </span>
+        {/* Quick Actions */}
+        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8 text-center flex flex-col justify-center">
+          <h3 className="text-xl font-bold text-white mb-8">Rapid Deployments</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <button className="flex flex-col items-center justify-center gap-4 p-8 bg-amber-600/10 hover:bg-amber-600/20 border border-amber-500/20 rounded-[2rem] transition-all group">
+              <Plus size={32} className="text-amber-400 group-hover:scale-110 transition-transform" />
+              <span className="text-white text-xs font-bold uppercase tracking-widest">New Entry</span>
+            </button>
+            <button className="flex flex-col items-center justify-center gap-4 p-8 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/20 rounded-[2rem] transition-all group">
+              <Settings size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
+              <span className="text-white text-xs font-bold uppercase tracking-widest">SysConfig</span>
+            </button>
           </div>
         </div>
       </div>
@@ -264,130 +141,53 @@ function DashboardScreen() {
 
 function ClassesScreen() {
   return (
-    <div className="px-4 pb-24 pt-4">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white">Manage Classes</h2>
-        <button className="p-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all shadow-lg shadow-blue-600/20">
-          <Plus size={20} />
+    <div className="px-6 py-8 animate-fade-in">
+      <div className="mb-10 flex justify-between items-end">
+        <div>
+          <h2 className="text-4xl font-black text-white tracking-tight">Core <span className="text-amber-500">Modules</span></h2>
+          <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Curriculum & Class Structural Control</p>
+        </div>
+        <button className="bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-2xl transition-all shadow-lg shadow-amber-600/20 flex items-center gap-2 text-sm">
+          <Plus size={18} />
+          Build Class
         </button>
       </div>
 
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+      <div className="relative mb-10 group">
+        <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-amber-500 transition-colors" size={20} />
         <input
           type="text"
-          placeholder="Search classes, codes, teachers..."
-          className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-all"
+          placeholder="Scan catalog by name, code or instructor..."
+          className="w-full bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2rem] py-5 pl-16 pr-6 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500/50 transition-all"
         />
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {mockClasses.map((cls) => (
-          <div key={cls.id} className="bg-white/10 backdrop-blur-sm border border-white/5 rounded-2xl p-4 hover:border-white/20 transition-all">
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <h3 className="text-white font-bold">{cls.name}</h3>
-                <p className="text-slate-500 text-xs mt-0.5">{cls.code} • {cls.semester}</p>
+          <div key={cls.id} className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8 hover:border-amber-500/30 transition-all group">
+            <div className="flex justify-between items-start mb-8">
+              <div className="w-16 h-16 bg-amber-600/10 rounded-2xl flex items-center justify-center border border-amber-500/20">
+                <BookOpen size={28} className="text-amber-400" />
               </div>
-              <button className="text-slate-500 hover:text-white p-1">
-                <MoreVertical size={18} />
+              <button className="text-slate-600 hover:text-white transition-colors">
+                <MoreVertical size={20} />
               </button>
             </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-slate-800 rounded-full flex items-center justify-center text-[10px] text-white">
-                  {cls.teacherId.charAt(0).toUpperCase()}
-                </div>
-                <span className="text-slate-400 text-xs">Instructor ID: {cls.teacherId}</span>
+            <h3 className="text-2xl font-black text-white mb-2">{cls.name}</h3>
+            <div className="flex items-center gap-3 mb-8">
+              <span className="bg-white/5 px-3 py-1 rounded-lg text-slate-400 text-[10px] font-black uppercase tracking-widest border border-white/5">{cls.code}</span>
+              <span className="text-slate-600 text-[10px] font-black uppercase tracking-widest">• {cls.semester}</span>
+            </div>
+            <div className="flex items-center justify-between pt-8 border-t border-white/5">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-slate-800 rounded-full flex items-center justify-center text-[10px] font-bold text-white">T</div>
+                <span className="text-slate-500 text-xs font-bold uppercase tracking-tighter">ID: {cls.teacherId}</span>
               </div>
-              <div className="flex items-center gap-1 text-blue-400 text-xs font-medium">
-                <Users size={12} />
-                {cls.students.length} Students
+              <div className="flex items-center gap-1.5 text-amber-500 text-xs font-black uppercase tracking-widest">
+                <Users size={14} />
+                {cls.students.length} Enrolled
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function TeachersScreen() {
-  const teachers = mockUsers.filter(u => u.role === 'teacher');
-
-  return (
-    <div className="px-4 pb-24 pt-4">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white">Teacher Registry</h2>
-        <button className="p-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-all shadow-lg shadow-emerald-600/20">
-          <Plus size={20} />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {teachers.map((teacher) => (
-          <div key={teacher.id} className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-full flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-lg">{teacher.name.charAt(0)}</span>
-              </div>
-              <div>
-                <h3 className="text-white font-bold">{teacher.name}</h3>
-                <p className="text-slate-500 text-xs">{teacher.email}</p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between border-t border-white/5 pt-4">
-              <div className="flex flex-col">
-                <span className="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Assigned Classes</span>
-                <span className="text-white font-bold text-lg">{teacher.teachingClasses?.length || 0}</span>
-              </div>
-              <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium rounded-lg transition-all border border-white/10">
-                Manage Roles
-                <ChevronRight size={14} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CalendarScreen() {
-  return (
-    <div className="px-4 pb-24 pt-4">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white">Event Manager</h2>
-        <button className="p-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl transition-all shadow-lg shadow-purple-600/20">
-          <Plus size={20} />
-        </button>
-      </div>
-
-      <div className="space-y-4">
-        {mockEvents.map((event) => (
-          <div key={event.id} className="bg-white/10 backdrop-blur-sm border border-white/5 rounded-2xl p-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/5 rounded-xl flex flex-col items-center justify-center border border-white/10 text-center">
-                <span className="text-[10px] text-slate-500 font-bold uppercase">{event.date.split('-')[1]}</span>
-                <span className="text-lg text-white font-bold leading-none">{event.date.split('-')[2]}</span>
-              </div>
-              <div>
-                <h3 className="text-white font-bold text-sm">{event.title}</h3>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                    event.type === 'exam' ? 'bg-red-500/20 text-red-400' :
-                    event.type === 'lecture' ? 'bg-blue-500/20 text-blue-400' :
-                    'bg-slate-500/20 text-slate-400'
-                  }`}>
-                    {event.type}
-                  </span>
-                  <span className="text-slate-500 text-xs">• {event.time}</span>
-                </div>
-              </div>
-            </div>
-            <button className="text-slate-500 hover:text-white p-2">
-              <MoreVertical size={18} />
-            </button>
           </div>
         ))}
       </div>
@@ -399,99 +199,158 @@ function AccountScreen() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleAdminLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
   return (
-    <div className="px-4 pb-24 pt-4">
-      <h2 className="text-2xl font-bold text-white mb-6">Admin Settings</h2>
-
-      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/10 mb-6 text-center">
-        <div className="w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-white/10 shadow-xl">
-          <span className="text-white font-bold text-2xl">
-            {getInitials(user?.name || "AD")}
-          </span>
-        </div>
-        <h3 className="text-white font-bold text-xl">{user?.name}</h3>
-        <p className="text-amber-400 text-sm font-bold uppercase tracking-widest mt-1">System Administrator</p>
-        <p className="text-slate-500 text-xs mt-1">{user?.email}</p>
+    <div className="px-6 py-8 animate-fade-in max-w-4xl">
+      <div className="mb-10">
+        <h2 className="text-4xl font-black text-white tracking-tight">Root <span className="text-amber-500">Access</span></h2>
+        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Administrative Profile & Core Settings</p>
       </div>
 
-      <div className="space-y-3 mb-8">
+      <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-12 mb-8 flex flex-col items-center text-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-600/5 rounded-full blur-[100px] -mr-32 -mt-32" />
+        <div className="relative group">
+          <div className="w-32 h-32 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-[2.5rem] flex items-center justify-center shadow-2xl transform group-hover:-rotate-6 transition-transform">
+            <span className="text-white font-black text-4xl">{getInitials(user?.name || "AD")}</span>
+          </div>
+          <div className="absolute -bottom-2 -right-2 bg-amber-500 w-8 h-8 rounded-full border-4 border-slate-950 flex items-center justify-center">
+            <ShieldCheck size={14} className="text-white" />
+          </div>
+        </div>
+        <h3 className="text-3xl font-black text-white mt-8 tracking-tight">{user?.name}</h3>
+        <p className="text-amber-500 font-black uppercase text-xs tracking-[0.4em] mt-3">Level 10 Admin • System Architect</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {[
-          { icon: ShieldCheck, label: "Security & Permissions", color: "text-blue-400" },
-          { icon: Settings, label: "Platform Configuration", color: "text-slate-400" },
-          { icon: Clock, label: "System Logs", color: "text-emerald-400" },
+          { icon: ShieldCheck, label: "Encryption Keys", sub: "Manage SSL & AES Settings", color: "text-blue-500" },
+          { icon: Database, label: "Cloud Backups", sub: "Recovery & Snapshot Control", color: "text-emerald-500" },
+          { icon: Activity, label: "Audit Trails", sub: "Complete Action History", color: "text-indigo-500" },
+          { icon: Settings, label: "Core Config", sub: "Global Platform Parameters", color: "text-slate-400" },
         ].map((item, idx) => (
-          <button key={idx} className="w-full bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl p-4 flex items-center justify-between transition-all">
-            <div className="flex items-center gap-3">
-              <item.icon size={20} className={item.color} />
-              <span className="text-white font-medium">{item.label}</span>
+          <button key={idx} className="flex items-center justify-between p-6 bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl transition-all group">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-slate-950 rounded-2xl flex items-center justify-center border border-white/5">
+                <item.icon size={20} className={item.color} />
+              </div>
+              <div className="text-left">
+                <p className="text-white font-bold">{item.label}</p>
+                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tighter">{item.sub}</p>
+              </div>
             </div>
-            <ChevronRight size={18} className="text-slate-600" />
+            <ChevronRight size={18} className="text-slate-700 group-hover:text-white" />
           </button>
         ))}
       </div>
 
       <button
-        onClick={handleAdminLogout}
-        className="w-full bg-red-500/20 backdrop-blur-sm text-red-400 font-semibold py-4 rounded-2xl border border-red-500/30 transition-all hover:bg-red-500/30 flex items-center justify-center gap-2"
+        onClick={() => { logout(); navigate("/login"); }}
+        className="w-full bg-red-500/10 hover:bg-red-500/20 text-red-500 font-black py-6 rounded-[2rem] border border-red-500/20 transition-all flex items-center justify-center gap-3 uppercase text-xs tracking-[0.2em]"
       >
-        <LogOut size={18} /> Sign Out
+        <LogOut size={20} />
+        Terminate Root Session
       </button>
     </div>
   );
 }
 
-// ========== MAIN EXPORT ==========
+// ========== MAIN DASHBOARD ==========
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("dashboard");
   const isDesktop = useMediaQuery(1024);
 
+  const navItems = [
+    { id: "dashboard", label: "Root", icon: Layout },
+    { id: "classes", label: "Nexus", icon: BookOpen },
+    { id: "teachers", label: "Faculty", icon: Briefcase },
+    { id: "calendar", label: "Events", icon: Calendar },
+    { id: "account", label: "Settings", icon: User },
+  ];
+
   const renderContent = () => {
     switch (activeTab) {
-      case "dashboard": return <DashboardScreen />;
+      case "dashboard": return <DashboardScreen onNavigate={setActiveTab} />;
       case "classes": return <ClassesScreen />;
-      case "teachers": return <TeachersScreen />;
-      case "calendar": return <CalendarScreen />;
       case "account": return <AccountScreen />;
-      default: return <DashboardScreen />;
+      default: return <div className="p-10 text-slate-500 font-bold uppercase tracking-[0.2em]">Authenticating Core Access...</div>;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 relative text-slate-200">
-      {/* Top Status Bar */}
-      <div className="h-14 bg-slate-900/50 backdrop-blur-sm flex items-center justify-between px-6 border-b border-white/5 relative z-40">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-1.5 rounded-lg">
-            <ShieldCheck size={20} className="text-white" />
+    <div className="min-h-screen bg-[#020617] flex">
+      {/* Sidebar */}
+      {isDesktop && (
+        <aside className="w-80 border-r border-white/5 bg-slate-950/50 backdrop-blur-3xl flex flex-col p-8 fixed h-full z-50">
+          <div className="flex items-center gap-3 mb-12">
+            <div className="w-10 h-10 bg-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-600/20">
+              <ShieldCheck size={20} className="text-white" />
+            </div>
+            <span className="text-2xl font-black text-white tracking-tighter italic">ADMIN<span className="text-amber-500">CORE</span></span>
           </div>
-          <h1 className="text-lg font-bold text-white tracking-tight">Admin<span className="text-blue-500">Core</span></h1>
-        </div>
-        {!isDesktop && (
-          <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center">
-            <span className="text-white font-bold text-[10px]">
-              {user?.name?.charAt(0) || 'A'}
-            </span>
+
+          <nav className="flex-1 space-y-2">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all duration-300 ${
+                  activeTab === item.id
+                    ? "bg-amber-600 text-white shadow-xl shadow-amber-600/20 font-bold"
+                    : "text-slate-500 hover:text-white hover:bg-white/5 font-medium"
+                }`}
+              >
+                <item.icon size={20} />
+                <span className="text-sm uppercase tracking-widest">{item.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="pt-8 border-t border-white/5">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <span className="text-white font-black text-sm">{getInitials(user?.name || "AD")}</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white truncate">{user?.name}</p>
+                <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest">SUPER USER</p>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+        </aside>
+      )}
 
       {/* Main Content */}
-      <div className={`pt-2 ${isDesktop ? "ml-64 min-h-[calc(100vh-3.5rem)]" : "pb-20"}`}>
-        {renderContent()}
-      </div>
+      <main className={`flex-1 ${isDesktop ? "ml-80" : "pb-24"}`}>
+        {!isDesktop && (
+          <header className="h-20 bg-slate-950/50 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-6 sticky top-0 z-40">
+            <span className="text-xl font-black text-white italic text-amber-500 tracking-tighter">ADMINCORE</span>
+            <div className="w-10 h-10 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+              <span className="text-white font-black text-[10px]">{getInitials(user?.name || "AD")}</span>
+            </div>
+          </header>
+        )}
+        <div className="max-w-[1400px] mx-auto">
+          {renderContent()}
+        </div>
+      </main>
 
-      {/* Sidebars/Tabs */}
-      {isDesktop ? (
-        <DesktopSidebar activeTab={activeTab} onTabChange={setActiveTab} user={user} onLogout={logout} />
-      ) : (
-        <MobileTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+      {/* Mobile Nav */}
+      {!isDesktop && (
+        <nav className="fixed bottom-0 left-0 right-0 bg-slate-950/80 backdrop-blur-2xl border-t border-white/5 px-6 py-4 flex items-center justify-around z-50">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center gap-1.5 transition-all ${
+                activeTab === item.id ? "text-amber-500" : "text-slate-600"
+              }`}
+            >
+              <item.icon size={22} />
+              <span className="text-[10px] font-black uppercase tracking-tighter">{item.label}</span>
+            </button>
+          ))}
+        </nav>
       )}
     </div>
   );
