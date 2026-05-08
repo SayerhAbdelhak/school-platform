@@ -41,14 +41,32 @@ export const mockUsers = [
   },
 ];
 
+// Mock Students (extracted from mockUsers)
+export const mockStudents = [
+  {
+    id: 'student1',
+    name: 'Ahmed Hassan',
+    email: 'ahmed@student.com',
+    role: 'student',
+  },
+  {
+    id: 'student2',
+    name: 'Fatima Mohamed',
+    email: 'fatima@student.com',
+    role: 'student',
+  },
+];
+
 // Mock Classes
 export const mockClasses = [
   {
     id: 'class1',
     name: 'Mathematics 101',
     code: 'MATH101',
+    teacherId: 'teacher1',
     teacher: 'teacher1',
     semester: 'Fall 2024',
+    time: '09:00 AM (MWF)',
     students: ['student1', 'student2'],
     schedule: [
       { day: 'Monday', time: '09:00 AM', duration: '1.5 hours' },
@@ -60,8 +78,10 @@ export const mockClasses = [
     id: 'class2',
     name: 'Physics 101',
     code: 'PHYS101',
+    teacherId: 'teacher1',
     teacher: 'teacher1',
     semester: 'Fall 2024',
+    time: '02:00 PM (TTh)',
     students: ['student1'],
     schedule: [
       { day: 'Tuesday', time: '02:00 PM', duration: '1.5 hours' },
@@ -72,8 +92,10 @@ export const mockClasses = [
     id: 'class3',
     name: 'Chemistry 101',
     code: 'CHEM101',
+    teacherId: 'teacher2',
     teacher: 'teacher2',
     semester: 'Fall 2024',
+    time: '02:00 PM (MWF)',
     students: ['student1'],
     schedule: [
       { day: 'Monday', time: '02:00 PM', duration: '1.5 hours' },
@@ -84,8 +106,10 @@ export const mockClasses = [
     id: 'class4',
     name: 'Biology 101',
     code: 'BIO101',
+    teacherId: 'teacher2',
     teacher: 'teacher2',
     semester: 'Fall 2024',
+    time: '10:00 AM (TTh)',
     students: ['student2'],
     schedule: [
       { day: 'Tuesday', time: '10:00 AM', duration: '2 hours' },
