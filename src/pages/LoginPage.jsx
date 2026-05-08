@@ -107,14 +107,15 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-text-primary font-bold py-3.5 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 group disabled:opacity-50 uppercase text-[11px] tracking-[0.2em] mt-2"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-text-primary font-bold py-3.5 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 group disabled:opacity-50 uppercase text-[11px] tracking-[0.2em] mt-2"
             >
               {isLoading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
-                <span>Establish Connection</span>
+                <span>Login</span>
               )}
             </button>
+
           </form>
 
           {/* Quick Access */}

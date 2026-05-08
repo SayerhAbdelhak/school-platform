@@ -253,7 +253,7 @@ function AccountScreen() {
         className="w-full bg-red-600/10 hover:bg-red-600/20 text-red-500 font-bold py-5 rounded-xl border border-red-500/20 transition-all flex items-center justify-center gap-3 uppercase text-[10px] tracking-[0.2em]"
       >
         <LogOut size={16} />
-        Terminate Student Session
+        Logout
       </button>
     </div>
   );
@@ -272,7 +272,7 @@ export default function StudentDashboard() {
     { id: "dashboard", label: "Hub", icon: Layout },
     { id: "classes", label: "Modules", icon: BookOpen },
     { id: "timeline", label: "Timeline", icon: Calendar },
-    { id: "account", label: "Settings", icon: User },
+    { id: "account", label: "Account", icon: User },
   ];
 
   const renderContent = () => {
@@ -325,7 +325,7 @@ export default function StudentDashboard() {
             </div>
             <button onClick={() => logout()} className="w-full flex items-center justify-center gap-2 py-3 bg-bg-surface hover:bg-red-600/10 hover:text-red-500 text-text-secondary text-[10px] font-black uppercase tracking-[0.2em] border border-border-subtle rounded-lg transition-all">
               <LogOut size={14} />
-              Sign Out
+              Logout
             </button>
           </div>
         </aside>
