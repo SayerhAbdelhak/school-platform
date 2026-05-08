@@ -29,47 +29,45 @@ export default function LoginPage() {
   }, [user, navigate]);
 
   return (
-    <div className="min-h-screen bg-[#0f172a] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative Background Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[120px]" />
-
-      <div className="w-full max-w-[440px] z-10">
+    <div className="min-h-screen bg-[#020617] flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-from),_transparent_50%)] from-slate-900/50" />
+      
+      <div className="w-full max-w-[420px] z-10">
         {/* Brand */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl shadow-xl shadow-blue-500/20 mb-6 transform -rotate-3 hover:rotate-0 transition-transform duration-300">
-            <ShieldCheck size={32} className="text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-slate-900 border border-white/10 rounded-xl mb-6 shadow-2xl">
+            <ShieldCheck size={28} className="text-blue-500" />
           </div>
-          <h1 className="text-4xl font-black text-white tracking-tight mb-2">
-            Edu<span className="text-blue-500">Flow</span>
+          <h1 className="text-3xl font-bold text-white tracking-tight mb-2">
+            EDU<span className="text-slate-500">FLOW</span>
           </h1>
-          <p className="text-slate-400 text-sm font-medium tracking-wide">
-            CENTRALIZED ACADEMIC MANAGEMENT
+          <p className="text-slate-500 text-xs font-bold uppercase tracking-[0.3em]">
+            Academic Management System
           </p>
         </div>
 
         {/* Main Card */}
-        <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
+        <div className="bg-slate-900/40 backdrop-blur-2xl border border-white/5 rounded-2xl p-8 shadow-2xl">
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex gap-3 items-center mb-6 animate-shake">
-              <AlertCircle size={18} className="text-red-500" />
-              <p className="text-red-400 text-sm font-medium">{error}</p>
+            <div className="bg-red-500/5 border border-red-500/10 rounded-lg p-4 flex gap-3 items-center mb-6 animate-fade-in">
+              <AlertCircle size={16} className="text-red-500" />
+              <p className="text-red-400 text-xs font-bold uppercase tracking-tight">{error}</p>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">
-                Email Address
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
+                Portal Identifier
               </label>
               <div className="relative group">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-500 transition-colors" size={18} />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 transition-colors" size={16} />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@institution.edu"
-                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
+                  placeholder="Official Email Address"
+                  className="w-full bg-slate-950 border border-white/5 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-slate-700 focus:outline-none focus:border-blue-500/50 transition-all text-sm font-medium"
                   required
                 />
               </div>
@@ -77,29 +75,26 @@ export default function LoginPage() {
 
             <div className="space-y-2">
               <div className="flex justify-between items-center ml-1">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                  Password
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                  Access Key
                 </label>
-                <button type="button" className="text-[10px] font-bold text-blue-500 uppercase tracking-tighter hover:text-blue-400">
-                  Forgot?
-                </button>
               </div>
               <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-500 transition-colors" size={18} />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 transition-colors" size={16} />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl py-3.5 pl-12 pr-12 text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
+                  placeholder="Security Password"
+                  className="w-full bg-slate-950 border border-white/5 rounded-xl py-3.5 pl-12 pr-12 text-white placeholder-slate-700 focus:outline-none focus:border-blue-500/50 transition-all text-sm font-medium"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
@@ -107,14 +102,14 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 group disabled:opacity-50"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 group disabled:opacity-50 uppercase text-xs tracking-widest"
             >
               {isLoading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>Authorize Session</span>
-                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                  <span>Sign In to Terminal</span>
+                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </>
               )}
             </button>
@@ -122,15 +117,15 @@ export default function LoginPage() {
 
           {/* Quick Access */}
           <div className="mt-10 pt-8 border-t border-white/5">
-            <p className="text-[10px] text-center font-black text-slate-500 uppercase tracking-[0.2em] mb-4">
-              Switch Access Point
+            <p className="text-[9px] text-center font-bold text-slate-600 uppercase tracking-[0.2em] mb-4">
+              Select Role Entry Point
             </p>
             <div className="grid grid-cols-3 gap-2">
               {demoCredentials.map((cred) => (
                 <button
                   key={cred.role}
                   onClick={() => { setEmail(cred.email); setPassword(cred.password); }}
-                  className="py-2 px-1 bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl text-slate-400 hover:text-white text-[10px] font-bold uppercase transition-all"
+                  className="py-2.5 px-1 bg-white/5 hover:bg-white/10 border border-white/5 rounded-lg text-slate-500 hover:text-white text-[9px] font-bold uppercase transition-all tracking-tighter"
                 >
                   {cred.role}
                 </button>
@@ -139,8 +134,8 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-center mt-8 text-slate-600 text-xs font-medium">
-          Protected by AES-256 Encryption & OAuth 2.0
+        <p className="text-center mt-8 text-slate-700 text-[10px] font-bold uppercase tracking-widest">
+          Institutional Security Framework v2.4
         </p>
       </div>
     </div>

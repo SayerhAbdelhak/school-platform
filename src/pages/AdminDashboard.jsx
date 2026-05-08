@@ -15,6 +15,7 @@ import {
   Clock,
   User,
   Settings,
+  Bell,
   MoreVertical,
   Briefcase,
   TrendingUp,
@@ -22,6 +23,9 @@ import {
   Database,
   Activity,
   ArrowUpRight,
+  Shield,
+  Server,
+  Key,
 } from "lucide-react";
 import { mockClasses, mockEvents, mockUsers, mockStudents } from "../utils/mockData";
 
@@ -51,87 +55,91 @@ const formatDate = (dateStr) => {
 
 // ========== COMPONENTS ==========
 
-function StatCard({ label, value, icon: Icon, color, trend }) {
+function StatCard({ label, value, icon: Icon, color }) {
   return (
-    <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-3xl p-5 hover:border-white/10 transition-all group relative overflow-hidden">
-      <div className={`w-12 h-12 rounded-2xl ${color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-        <Icon size={22} className="text-white" />
+    <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-3 md:p-5 hover:border-white/10 transition-all group relative overflow-hidden text-left">
+      <div className={`w-8 h-8 md:w-10 md:h-10 rounded-lg ${color} flex items-center justify-center mb-4`}>
+        <Icon size={16} className="text-white" />
       </div>
-      <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">{label}</p>
-      <div className="flex items-baseline gap-2 mt-1">
-        <p className="text-2xl font-black text-white tracking-tight">{value}</p>
-        {trend && <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded-lg">{trend}</span>}
-      </div>
+      <p className="text-slate-500 text-[9px] md:text-[10px] font-black uppercase tracking-wider md:tracking-[0.2em]">{label}</p>
+      <p className="text-lg md:text-xl font-bold text-white mt-1 tracking-tight">{value}</p>
     </div>
   );
 }
 
 // ========== SCREENS ==========
 
-function DashboardScreen({ onNavigate }) {
+function DashboardScreen() {
   const systemMetrics = [
-    { label: "CPU Load", value: "24%", icon: Cpu, color: "bg-blue-600 shadow-lg shadow-blue-600/20" },
-    { label: "DB Latency", value: "12ms", icon: Database, color: "bg-indigo-600 shadow-lg shadow-indigo-600/20" },
-    { label: "Active Sessions", value: "842", icon: Activity, color: "bg-emerald-600 shadow-lg shadow-emerald-600/20" },
-    { label: "Storage", value: "68%", icon: Database, color: "bg-amber-600 shadow-lg shadow-amber-600/20" },
+    { label: "CPU UTILIZATION", value: "14.2%", icon: Cpu, color: "bg-slate-800 border border-white/10" },
+    { label: "MEMORY STACK", value: "4.8 GB", icon: Database, color: "bg-slate-800 border border-white/10" },
+    { label: "ACTIVE NODES", value: "08/08", icon: Activity, color: "bg-slate-800 border border-white/10" },
+    { label: "UPTIME", value: "99.99%", icon: Shield, color: "bg-slate-800 border border-white/10" },
   ];
 
   const recentLogs = [
-    { event: "New Teacher Registration", user: "Admin", time: "2m ago", status: "success" },
-    { event: "Class Schedule Updated", user: "Dr. Smith", time: "15m ago", status: "success" },
-    { event: "System Backup", user: "Automated", time: "1h ago", status: "success" },
-    { event: "Failed Login Attempt", user: "Unknown", time: "2h ago", status: "warning" },
+    { event: "Encryption Key Rotation", user: "SYSTEM", time: "14m ago", status: "success" },
+    { event: "Faculty Credential Audit", user: "Admin", time: "1h ago", status: "success" },
+    { event: "Remote Backup Sync", user: "Automated", time: "4h ago", status: "success" },
+    { event: "Firewall Node Ping", user: "SYSTEM", time: "6h ago", status: "warning" },
   ];
 
   return (
-    <div className="px-6 py-8 animate-fade-in">
-      <div className="mb-10">
-        <h2 className="text-4xl font-black text-white tracking-tight">System <span className="text-amber-500">Control</span></h2>
-        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Infrastructure & Administrative Oversight</p>
+    <div className="px-6 py-8 animate-fade-in max-w-6xl mx-auto">
+      <div className="mb-10 text-left">
+        <h2 className="text-2xl font-bold text-white tracking-tight">System <span className="text-slate-500">Infrastructure</span></h2>
+        <p className="text-slate-500 font-bold mt-1 uppercase text-[10px] tracking-[0.2em]">Root Terminal • Kernel v4.2.0-LTS</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
         {systemMetrics.map((metric, idx) => (
           <StatCard key={idx} {...metric} />
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* System Logs */}
-        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-xl font-bold text-white flex items-center gap-3">
-              <Clock size={20} className="text-amber-500" />
-              Real-time Logs
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 text-left">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-sm font-bold text-white uppercase tracking-widest flex items-center gap-2">
+              <Clock size={16} className="text-blue-500" />
+              Live Process Monitor
             </h3>
-            <button className="text-xs font-bold text-amber-500 uppercase tracking-widest hover:text-amber-400">Export All</button>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-3">
             {recentLogs.map((log, idx) => (
-              <div key={idx} className="flex items-center gap-5 p-5 bg-white/5 rounded-3xl border border-white/5 hover:bg-white/10 transition-all group cursor-pointer">
-                <div className={`w-3 h-3 rounded-full ${log.status === 'success' ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
+              <div key={idx} className="flex items-center gap-4 p-4 bg-slate-950 border border-white/5 rounded-xl hover:border-blue-500/30 transition-all group">
+                <div className={`w-2 h-2 rounded-full ${log.status === 'success' ? 'bg-emerald-500' : 'bg-amber-500'} shadow-[0_0_8px_rgba(16,185,129,0.4)]`} />
                 <div className="flex-1">
-                  <h4 className="text-white font-bold group-hover:text-amber-400 transition-colors">{log.event}</h4>
-                  <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-0.5">{log.user} • {log.time}</p>
+                  <h4 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">{log.event}</h4>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">{log.user} • {log.time}</p>
                 </div>
-                <ArrowUpRight size={18} className="text-slate-700 group-hover:text-white transition-colors" />
+                <ArrowUpRight size={14} className="text-slate-700 group-hover:text-white" />
               </div>
             ))}
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8 text-center flex flex-col justify-center">
-          <h3 className="text-xl font-bold text-white mb-8">Rapid Deployments</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <button className="flex flex-col items-center justify-center gap-4 p-8 bg-amber-600/10 hover:bg-amber-600/20 border border-amber-500/20 rounded-[2rem] transition-all group">
-              <Plus size={32} className="text-amber-400 group-hover:scale-110 transition-transform" />
-              <span className="text-white text-xs font-bold uppercase tracking-widest">New Entry</span>
-            </button>
-            <button className="flex flex-col items-center justify-center gap-4 p-8 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/20 rounded-[2rem] transition-all group">
-              <Settings size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
-              <span className="text-white text-xs font-bold uppercase tracking-widest">SysConfig</span>
-            </button>
+        <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 text-left">
+          <h3 className="text-sm font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
+            <Server size={16} className="text-blue-500" />
+            Node Status
+          </h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 text-[10px] font-bold uppercase">Main Database</span>
+              <span className="text-emerald-500 text-[10px] font-black tracking-widest">ONLINE</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 text-[10px] font-bold uppercase">Auth Service</span>
+              <span className="text-emerald-500 text-[10px] font-black tracking-widest">ONLINE</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 text-[10px] font-bold uppercase">Asset CDN</span>
+              <span className="text-blue-500 text-[10px] font-black tracking-widest">SYNCING</span>
+            </div>
+            <div className="pt-4 mt-4 border-t border-white/5">
+              <button className="w-full py-2 bg-blue-600/10 border border-blue-500/20 rounded-lg text-blue-500 text-[9px] font-black uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white transition-all">Flush DNS Cache</button>
+            </div>
           </div>
         </div>
       </div>
@@ -141,53 +149,76 @@ function DashboardScreen({ onNavigate }) {
 
 function ClassesScreen() {
   return (
-    <div className="px-6 py-8 animate-fade-in">
+    <div className="px-6 py-8 animate-fade-in max-w-6xl mx-auto text-left">
       <div className="mb-10 flex justify-between items-end">
         <div>
-          <h2 className="text-4xl font-black text-white tracking-tight">Core <span className="text-amber-500">Modules</span></h2>
-          <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Curriculum & Class Structural Control</p>
+          <h2 className="text-2xl font-bold text-white tracking-tight">Core <span className="text-slate-500">Nexus</span></h2>
+          <p className="text-slate-500 font-bold mt-1 uppercase text-[10px] tracking-[0.2em]">Data Federation • Centralized Registry</p>
         </div>
-        <button className="bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-2xl transition-all shadow-lg shadow-amber-600/20 flex items-center gap-2 text-sm">
-          <Plus size={18} />
-          Build Class
+        <button className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition-all shadow-lg flex items-center gap-2 text-xs uppercase tracking-widest">
+          <Plus size={14} />
+          Manual Entry
         </button>
       </div>
 
-      <div className="relative mb-10 group">
-        <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-amber-500 transition-colors" size={20} />
+      <div className="relative mb-8 group">
+        <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-700 group-focus-within:text-blue-500 transition-colors" size={18} />
         <input
           type="text"
-          placeholder="Scan catalog by name, code or instructor..."
-          className="w-full bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2rem] py-5 pl-16 pr-6 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500/50 transition-all"
+          placeholder="Global Registry Scan (Query ID, Name, or Node)..."
+          className="w-full bg-slate-900 border border-white/5 rounded-xl py-4 pl-16 pr-6 text-white placeholder-slate-700 focus:outline-none focus:border-blue-500/50 transition-all text-sm font-medium"
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {mockClasses.map((cls) => (
-          <div key={cls.id} className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-8 hover:border-amber-500/30 transition-all group">
-            <div className="flex justify-between items-start mb-8">
-              <div className="w-16 h-16 bg-amber-600/10 rounded-2xl flex items-center justify-center border border-amber-500/20">
-                <BookOpen size={28} className="text-amber-400" />
+          <div key={cls.id} className="bg-slate-900/40 border border-white/5 rounded-xl p-6 hover:border-blue-500/30 transition-all group">
+            <div className="flex justify-between items-start mb-6">
+              <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center border border-white/5">
+                <BookOpen size={18} className="text-slate-500" />
               </div>
-              <button className="text-slate-600 hover:text-white transition-colors">
-                <MoreVertical size={20} />
+              <button className="text-slate-700 hover:text-white transition-colors">
+                <MoreVertical size={16} />
               </button>
             </div>
-            <h3 className="text-2xl font-black text-white mb-2">{cls.name}</h3>
-            <div className="flex items-center gap-3 mb-8">
-              <span className="bg-white/5 px-3 py-1 rounded-lg text-slate-400 text-[10px] font-black uppercase tracking-widest border border-white/5">{cls.code}</span>
-              <span className="text-slate-600 text-[10px] font-black uppercase tracking-widest">• {cls.semester}</span>
-            </div>
-            <div className="flex items-center justify-between pt-8 border-t border-white/5">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-slate-800 rounded-full flex items-center justify-center text-[10px] font-bold text-white">T</div>
-                <span className="text-slate-500 text-xs font-bold uppercase tracking-tighter">ID: {cls.teacherId}</span>
+            <h3 className="text-lg font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">{cls.name}</h3>
+            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-6">{cls.code} • Institutional Node</p>
+            <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-slate-500 text-[10px] font-bold uppercase tracking-tighter">
+                <Users size={12} />
+                {cls.students.length} Records Linked
               </div>
-              <div className="flex items-center gap-1.5 text-amber-500 text-xs font-black uppercase tracking-widest">
-                <Users size={14} />
-                {cls.students.length} Enrolled
-              </div>
+              <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">L-ID: {cls.teacherId}</span>
             </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CalendarScreen() {
+  return (
+    <div className="px-6 py-8 animate-fade-in max-w-6xl mx-auto text-left">
+      <div className="mb-10 text-center">
+        <h2 className="text-2xl font-bold text-white tracking-tight">Global <span className="text-slate-500">Event Scheduler</span></h2>
+        <p className="text-slate-500 font-bold mt-1 uppercase text-[10px] tracking-[0.2em]">Institutional Master Log • Admin Authorized</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {mockEvents.map((event, idx) => (
+          <div key={idx} className="bg-slate-900/40 border border-white/5 rounded-xl p-5 flex items-center gap-5">
+            <div className="w-14 h-14 bg-slate-950 border border-white/5 rounded-xl flex flex-col items-center justify-center text-center">
+              <p className="text-[9px] font-black text-slate-600 uppercase">{event.date.split('-')[1]}</p>
+              <p className="text-lg font-bold text-white leading-none">{event.date.split('-')[2]}</p>
+            </div>
+            <div className="flex-1">
+              <h4 className="text-white text-sm font-bold uppercase tracking-wide">{event.title}</h4>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">{event.type} • Status: Deployed</p>
+            </div>
+            <button className="text-slate-700 hover:text-white transition-colors">
+              <Settings size={14} />
+            </button>
           </div>
         ))}
       </div>
@@ -200,53 +231,53 @@ function AccountScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="px-6 py-8 animate-fade-in max-w-4xl">
+    <div className="px-4 md:px-6 py-8 animate-fade-in max-w-4xl mx-auto text-left">
       <div className="mb-10">
-        <h2 className="text-4xl font-black text-white tracking-tight">Root <span className="text-amber-500">Access</span></h2>
-        <p className="text-slate-400 font-medium mt-1 uppercase text-xs tracking-[0.2em]">Administrative Profile & Core Settings</p>
+        <h2 className="text-2xl font-bold text-white tracking-tight">Root <span className="text-slate-500">Terminal Config</span></h2>
+        <p className="text-slate-500 font-bold mt-1 uppercase text-[10px] tracking-[0.2em]">Administrative Authorization • Kernel v4.2.0</p>
       </div>
 
-      <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2.5rem] p-12 mb-8 flex flex-col items-center text-center relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-600/5 rounded-full blur-[100px] -mr-32 -mt-32" />
-        <div className="relative group">
-          <div className="w-32 h-32 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-[2.5rem] flex items-center justify-center shadow-2xl transform group-hover:-rotate-6 transition-transform">
-            <span className="text-white font-black text-4xl">{getInitials(user?.name || "AD")}</span>
-          </div>
-          <div className="absolute -bottom-2 -right-2 bg-amber-500 w-8 h-8 rounded-full border-4 border-slate-950 flex items-center justify-center">
-            <ShieldCheck size={14} className="text-white" />
+      <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 md:p-10 mb-8 flex flex-col md:flex-row items-center gap-6 md:gap-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-48 h-48 bg-blue-600/5 rounded-full blur-[80px]" />
+        <div className="w-20 h-20 md:w-24 md:h-24 bg-slate-950 border border-white/10 rounded-2xl flex items-center justify-center shadow-2xl z-10">
+          <span className="text-white font-black text-2xl md:text-3xl">{getInitials(user?.name || "AD")}</span>
+        </div>
+        <div className="flex-1 z-10 text-center md:text-left">
+          <h3 className="text-xl md:text-2xl font-bold text-white tracking-tight">{user?.name}</h3>
+          <p className="text-blue-500 font-black uppercase text-[10px] tracking-[0.3em] mt-1">SUPER USER • Institutional Architect</p>
+          <div className="flex justify-center md:justify-start gap-2 mt-4">
+            <span className="bg-white/5 border border-white/5 px-3 py-1.5 rounded-lg text-slate-400 text-[9px] font-bold uppercase tracking-widest">{user?.email}</span>
           </div>
         </div>
-        <h3 className="text-3xl font-black text-white mt-8 tracking-tight">{user?.name}</h3>
-        <p className="text-amber-500 font-black uppercase text-xs tracking-[0.4em] mt-3">Level 10 Admin • System Architect</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         {[
-          { icon: ShieldCheck, label: "Encryption Keys", sub: "Manage SSL & AES Settings", color: "text-blue-500" },
-          { icon: Database, label: "Cloud Backups", sub: "Recovery & Snapshot Control", color: "text-emerald-500" },
-          { icon: Activity, label: "Audit Trails", sub: "Complete Action History", color: "text-indigo-500" },
-          { icon: Settings, label: "Core Config", sub: "Global Platform Parameters", color: "text-slate-400" },
+          { icon: Key, label: "Encryption Stack", sub: "AES-256 Key Management" },
+          { icon: ShieldCheck, label: "Access Control", sub: "Role-Based Permissions" },
+          { icon: Database, label: "Snapshot Manager", sub: "System Recovery Hub" },
+          { icon: Activity, label: "Audit Stream", sub: "Real-time Action Logs" },
         ].map((item, idx) => (
-          <button key={idx} className="flex items-center justify-between p-6 bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl transition-all group">
+          <button key={idx} className="flex items-center justify-between p-5 bg-slate-900/40 border border-white/5 rounded-xl transition-all hover:bg-slate-800 group">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-slate-950 rounded-2xl flex items-center justify-center border border-white/5">
-                <item.icon size={20} className={item.color} />
+              <div className="w-10 h-10 bg-slate-950 rounded-lg flex items-center justify-center border border-white/5">
+                <item.icon size={16} className="text-slate-400 group-hover:text-blue-400" />
               </div>
-              <div className="text-left">
-                <p className="text-white font-bold">{item.label}</p>
-                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tighter">{item.sub}</p>
+              <div>
+                <p className="text-white text-sm font-bold">{item.label}</p>
+                <p className="text-slate-500 text-[9px] font-bold uppercase tracking-tight">{item.sub}</p>
               </div>
             </div>
-            <ChevronRight size={18} className="text-slate-700 group-hover:text-white" />
+            <ChevronRight size={16} className="text-slate-700 group-hover:text-white" />
           </button>
         ))}
       </div>
 
       <button
         onClick={() => { logout(); navigate("/login"); }}
-        className="w-full bg-red-500/10 hover:bg-red-500/20 text-red-500 font-black py-6 rounded-[2rem] border border-red-500/20 transition-all flex items-center justify-center gap-3 uppercase text-xs tracking-[0.2em]"
+        className="w-full bg-red-600/10 hover:bg-red-600/20 text-red-500 font-bold py-5 rounded-xl border border-red-500/20 transition-all flex items-center justify-center gap-3 uppercase text-[10px] tracking-[0.2em]"
       >
-        <LogOut size={20} />
+        <LogOut size={16} />
         Terminate Root Session
       </button>
     </div>
@@ -263,91 +294,92 @@ export default function AdminDashboard() {
   const navItems = [
     { id: "dashboard", label: "Root", icon: Layout },
     { id: "classes", label: "Nexus", icon: BookOpen },
-    { id: "teachers", label: "Faculty", icon: Briefcase },
     { id: "calendar", label: "Events", icon: Calendar },
     { id: "account", label: "Settings", icon: User },
   ];
 
   const renderContent = () => {
     switch (activeTab) {
-      case "dashboard": return <DashboardScreen onNavigate={setActiveTab} />;
+      case "dashboard": return <DashboardScreen />;
       case "classes": return <ClassesScreen />;
+      case "calendar": return <CalendarScreen />;
       case "account": return <AccountScreen />;
-      default: return <div className="p-10 text-slate-500 font-bold uppercase tracking-[0.2em]">Authenticating Core Access...</div>;
+      default: return <div className="p-10 text-slate-500 font-bold uppercase tracking-[0.2em]">Securing Kernel...</div>;
     }
   };
 
   return (
     <div className="min-h-screen bg-[#020617] flex">
-      {/* Sidebar */}
       {isDesktop && (
-        <aside className="w-80 border-r border-white/5 bg-slate-950/50 backdrop-blur-3xl flex flex-col p-8 fixed h-full z-50">
-          <div className="flex items-center gap-3 mb-12">
-            <div className="w-10 h-10 bg-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-600/20">
-              <ShieldCheck size={20} className="text-white" />
+        <aside className="w-72 border-r border-white/5 bg-slate-950 flex flex-col p-6 fixed h-full z-50">
+          <div className="flex items-center gap-3 mb-10 pl-2 text-left">
+            <div className="w-8 h-8 bg-slate-900 border border-white/10 rounded flex items-center justify-center shadow-2xl">
+              <ShieldCheck size={16} className="text-blue-500" />
             </div>
-            <span className="text-2xl font-black text-white tracking-tighter italic">ADMIN<span className="text-amber-500">CORE</span></span>
+            <span className="text-lg font-black text-white tracking-tighter">EDU<span className="text-slate-500">FLOW</span></span>
           </div>
 
-          <nav className="flex-1 space-y-2">
+          <nav className="flex-1 space-y-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all duration-300 ${
+                className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-lg transition-all ${
                   activeTab === item.id
-                    ? "bg-amber-600 text-white shadow-xl shadow-amber-600/20 font-bold"
+                    ? "bg-blue-600 text-white font-bold shadow-lg"
                     : "text-slate-500 hover:text-white hover:bg-white/5 font-medium"
                 }`}
               >
-                <item.icon size={20} />
-                <span className="text-sm uppercase tracking-widest">{item.label}</span>
+                <item.icon size={18} />
+                <span className="text-[11px] uppercase tracking-[0.2em]">{item.label}</span>
               </button>
             ))}
           </nav>
 
-          <div className="pt-8 border-t border-white/5">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg">
-                <span className="text-white font-black text-sm">{getInitials(user?.name || "AD")}</span>
+          <div className="pt-6 border-t border-white/5 text-left">
+            <div className="flex items-center gap-3 mb-6 pl-2">
+              <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center border border-white/5">
+                <span className="text-white font-black text-xs">{getInitials(user?.name || "AD")}</span>
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-white truncate">{user?.name}</p>
-                <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest">SUPER USER</p>
+                <p className="text-xs font-bold text-white truncate">{user?.name}</p>
+                <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mt-1">SUPER USER</p>
               </div>
             </div>
+            <button onClick={() => logout()} className="w-full flex items-center justify-center gap-2 py-3 bg-white/5 hover:bg-red-600/10 hover:text-red-500 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border border-white/5 rounded-lg transition-all">
+              <LogOut size={14} />
+              Sign Out
+            </button>
           </div>
         </aside>
       )}
 
-      {/* Main Content */}
-      <main className={`flex-1 ${isDesktop ? "ml-80" : "pb-24"}`}>
+      <main className={`flex-1 ${isDesktop ? "ml-72" : "pb-24"}`}>
         {!isDesktop && (
-          <header className="h-20 bg-slate-950/50 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-6 sticky top-0 z-40">
-            <span className="text-xl font-black text-white italic text-amber-500 tracking-tighter">ADMINCORE</span>
-            <div className="w-10 h-10 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-black text-[10px]">{getInitials(user?.name || "AD")}</span>
+          <header className="h-16 bg-slate-950/80 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-6 sticky top-0 z-40 text-left">
+            <span className="text-md font-black text-white italic">EDU<span className="text-slate-500">FLOW</span></span>
+            <div className="w-8 h-8 bg-slate-800 rounded border border-white/10 flex items-center justify-center">
+              <span className="text-white font-black text-[9px]">{getInitials(user?.name || "AD")}</span>
             </div>
           </header>
         )}
-        <div className="max-w-[1400px] mx-auto">
+        <div className="max-w-[1400px] mx-auto min-h-screen text-left">
           {renderContent()}
         </div>
       </main>
 
-      {/* Mobile Nav */}
       {!isDesktop && (
-        <nav className="fixed bottom-0 left-0 right-0 bg-slate-950/80 backdrop-blur-2xl border-t border-white/5 px-6 py-4 flex items-center justify-around z-50">
+        <nav className="fixed bottom-0 left-0 right-0 bg-slate-950/95 backdrop-blur-2xl border-t border-white/5 px-6 py-4 flex items-center justify-around z-50">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={`flex flex-col items-center gap-1.5 transition-all ${
-                activeTab === item.id ? "text-amber-500" : "text-slate-600"
+                activeTab === item.id ? "text-blue-500" : "text-slate-600"
               }`}
             >
-              <item.icon size={22} />
-              <span className="text-[10px] font-black uppercase tracking-tighter">{item.label}</span>
+              <item.icon size={20} />
+              <span className="text-[9px] font-black uppercase tracking-tighter">{item.label}</span>
             </button>
           ))}
         </nav>
