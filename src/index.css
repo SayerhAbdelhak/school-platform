@@ -1,11 +1,35 @@
 @import "tailwindcss";
 
-/* EduFlow Institutional Theme */
+@theme {
+  --color-bg-main: var(--bg-main);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border-subtle: var(--border-subtle);
+  --color-accent-primary: #3b82f6;
+}
+
 :root {
-  --color-primary: #1e293b;
-  --color-accent: #3b82f6;
-  --color-bg-deep: #0f172a;
-  --color-bg-card: rgba(15, 23, 42, 0.6);
+    /* Dark Mode (Default) */
+    --bg-main: #020617;
+    --bg-surface: rgba(30, 41, 59, 0.4);
+    --bg-sidebar: #020617;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border-subtle: rgba(255, 255, 255, 0.05);
+    --card-gradient: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.7));
+}
+
+:root.light {
+    /* Light Mode */
+    --bg-main: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-sidebar: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --border-subtle: #e2e8f0;
+    --card-gradient: linear-gradient(145deg, #ffffff, #f1f5f9);
 }
 
 html {
@@ -13,48 +37,47 @@ html {
 }
 
 body {
-    background-color: #020617;
-    color: #f1f5f9;
-    font-family: 'Inter', -apple-system, sans-serif;
-    letter-spacing: -0.01em;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Professional Card elevation */
+.institutional-card {
+    background: var(--card-gradient);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s;
+}
+
+/* Input styling for professional look */
+input, select, textarea {
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.01em;
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-    width: 5px;
+    width: 6px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 0;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
 }
 
-/* Animations */
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.3);
+}
+
 @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-    animation: fadeIn 0.3s ease-out forwards;
-}
-
-/* Formal Utility Classes */
-.institutional-card {
-    background: rgba(30, 41, 59, 0.4);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.03);
-    border-radius: 0.75rem;
-}
-
-.btn-primary {
-    background: #2563eb;
-    color: white;
-    font-weight: 600;
-    transition: all 0.2s;
-}
-
-.btn-primary:hover {
-    background: #1d4ed8;
-    transform: translateY(-1px);
+    animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
